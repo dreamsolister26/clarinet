@@ -7,7 +7,7 @@ on:
       branch: { description: 'Branch', required: true, default: 'ksu-testing' }
       defconfig: { description: 'Defconfig', required: true, default: 'earth_defconfig' }
       zipname : { description: 'zip name', required: false, default: '-' }
-      clang : { description: 'Clang URL', required: true, default: 'https://github.com/eupho26/aobuta-kernel-action/releases/download/17033917/clang-r639965.tar.gz' }
+      clang : { description: 'Clang URL', required: true, default: 'https://github.com/dreamsolister26/clarinet/releases/download/16836431/clang-r614150.tar.gz' }
       kernelsu_branch: { description: 'KSU Branch', required: false, default: 'main' }
       kernelsu_setup : { description: 'KSU Setup Link', required: false, default: 'https://raw.githubusercontent.com/Baka-SU/BakaSU/main/kernel/setup.sh' }
 
@@ -75,4 +75,3 @@ jobs:
         path: |
           *.zip
           *.log
-        retention-days: 7
