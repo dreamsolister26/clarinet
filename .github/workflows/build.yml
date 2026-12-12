@@ -54,10 +54,10 @@ jobs:
 
     - name: Anykernel3
       run: |
-        git clone https://github.com/dreamsolister26/Anykernel3 Anykernel3
+        git clone https://github.com/dreamsolister26/AnyKernel3.git anykernel
         if [ -f out/arch/arm64/boot/Image.gz-dtb ]; then
-          cp out/arch/arm64/boot/Image.gz Anykernel3/
-          cp out/arch/arm64/boot/dts/mediatek/mt6768.dtb Anykernel3/dtb
+          cp out/arch/arm64/boot/Image.gz anykernel/
+          cp out/arch/arm64/boot/dts/mediatek/mt6768.dtb anykernel/dtb
           cd Anykernel3
           zip -r9 "../${{ github.event.inputs.zipname }}-${{ env.BUILD_TIME }}-earth.zip" * -x '.git*'
         fi
