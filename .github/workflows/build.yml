@@ -42,8 +42,6 @@ jobs:
         wget -qO- ${{ github.event.inputs.clang }} | tar -xz -C clang
         export PATH=$PWD/clang/bin:$PATH
 
-        clang --version
-
     - name: Building Kernel
       run: |
         curl -LSs "${{ github.event.inputs.kernelsu_setup }}" | bash -s ${{ github.event.inputs.kernelsu_branch }}
