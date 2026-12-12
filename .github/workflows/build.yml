@@ -27,19 +27,25 @@ jobs:
       with:
         swap-size-gb: 12
 
-    - name: Setup and Build
+    - name: Setup Enviroment
       run: |
         sudo apt-get update
         sudo apt install nano bc bison curl flex gcc git libc6-dev libssl-dev openssl python-is-python3 ssh wget zip zstd sudo make clang gcc-arm-linux-gnueabi software-properties-common build-essential libarchive-tools gcc-aarch64-linux-gnu -y && sudo apt install python3 -y && sudo apt install cpio -y && sudo apt install lld -y && sudo apt install llvm -y
         
         export TZ="Asia/Tokyo"
         echo "BUILD_TIME=$(date +"%Y%m%d")-$(date +"%H%M%S")" >> $GITHUB_ENV
-        
+
+    - name: Setup AOSP Clang
+      run: |
         # Download clang Clang 
         mkdir clang
         wget -qO- ${{ github.event.inputs.clang }} | tar -xz -C clang
         export PATH=$PWD/clang/bin:$PATH
-        
+
+        clang --version
+
+    - name: Building Kernel
+      run: |
         curl -LSs "${{ github.event.inputs.kernelsu_setup }}" | bash -s ${{ github.event.inputs.kernelsu_branch }}
         export ARCH=arm64
         export KBUILD_BUILD_USER="kumiko"
