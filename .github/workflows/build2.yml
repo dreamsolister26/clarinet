@@ -1,14 +1,16 @@
-name: Kernel Build 2nd
+name: Kernel Build
 
 on:
   workflow_dispatch:
     inputs:
       repository: { description: 'Repo', required: true, default: 'Kitauji-Quartet/android_kernel_xiaomi_earth' }
-      branch: { description: 'Branch', required: true, default: 'lineage-24.0-ksu' }
+      branch: { description: 'Branch', required: true, default: 'ksu-testing' }
       defconfig: { description: 'Defconfig', required: true, default: 'earth_defconfig' }
       zipname : { description: 'zip name', required: false, default: '-' }
       clang : { description: 'Clang URL', required: true, default: 'https://github.com/eupho26/aobuta-kernel-action/releases/download/17033917/clang-r639965.tar.gz' }
-      
+      kernelsu_branch: { description: 'KSU Branch', required: false, default: 'main' }
+      kernelsu_setup : { description: 'KSU Setup Link', required: false, default: 'https://raw.githubusercontent.com/Baka-SU/BakaSU/main/kernel/setup.sh' }
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,28 +19,36 @@ jobs:
       with:
         repository: ${{ github.event.inputs.repository }}
         ref: ${{ github.event.inputs.branch }}
-        fetch-depth: 1
         submodules: recursive
 
+    - name: Cleanup
+      uses: rokibhasansagar/slimhub_actions@main
+      
     - name: Set Swap Space
       uses: pierotofy/set-swap-space@master
       with:
         swap-size-gb: 12
 
-    - name: Setup and Build
+    - name: Setup enviroment
       run: |
         sudo apt-get update
         sudo apt install nano bc bison curl flex gcc git libc6-dev libssl-dev openssl python-is-python3 ssh wget zip zstd sudo make clang gcc-arm-linux-gnueabi software-properties-common build-essential libarchive-tools gcc-aarch64-linux-gnu -y && sudo apt install python3 -y && sudo apt install cpio -y && sudo apt install lld -y && sudo apt install llvm -y
         
         export TZ="Asia/Tokyo"
         echo "BUILD_TIME=$(date +"%Y%m%d")-$(date +"%H%M%S")" >> $GITHUB_ENV
-        
+
+    - name: Download AOSP Clang
+      run: | 
         # Download clang Clang 
         mkdir clang
         wget -qO- ${{ github.event.inputs.clang }} | tar -xz -C clang
         export PATH=$PWD/clang/bin:$PATH
+
         clang --version
-        
+
+    - name: Building kernel
+      run: |
+        curl -LSs "${{ github.event.inputs.kernelsu_setup }}" | bash -s ${{ github.event.inputs.kernelsu_branch }}
         export ARCH=arm64
         export KBUILD_BUILD_USER="kumiko"
         export KBUILD_BUILD_HOST="kitauji_quartet"
@@ -49,19 +59,27 @@ jobs:
 
     - name: Anykernel3
       run: |
-        git clone https://github.com/dreamsolister26/AnyKernel3 Anykernel3
+        git clone https://github.com/dreamsolister26/Anykernel3 Anykernel3
         if [ -f out/arch/arm64/boot/Image.gz-dtb ]; then
           cp out/arch/arm64/boot/Image.gz Anykernel3/
           cp out/arch/arm64/boot/dts/mediatek/mt6768.dtb Anykernel3/dtb
           cd Anykernel3
-          zip -r9 "../${{ github.event.inputs.zipname }}-${{ env.BUILD_TIME }}-earth.zip" * -x '.git*'
+          zip -r9 "${{ github.event.inputs.zipname }}-${{ env.BUILD_TIME }}-earth.zip" * -x '.git*'
         fi
 
-    - name: Upload Artifacts
-      if: always()
+    - name: Upload kernel
+      if: success()
       uses: actions/upload-artifact@v5
       with:
-        name: Build-Result-${{ env.BUILD_TIME }}
+         path: ~/Anykernel3/*.zip
+         if-no-files-found: warn
+         retention-days: 7
+
+    - name: Upload Log
+      if: failure()
+      uses: actions/upload-artifact@v5
+      with:
+        name: build-log-${{ env.BUILD_TIME }}
         path: |
-          *.zip
           *.log
+        if-no-files-found: ignore
