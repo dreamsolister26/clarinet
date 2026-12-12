@@ -37,7 +37,6 @@ jobs:
 
     - name: Setup AOSP Clang
       run: |
-        # Download clang Clang 
         mkdir clang
         wget -qO- ${{ github.event.inputs.clang }} | tar -xz -C clang
         export PATH=$PWD/clang/bin:$PATH
