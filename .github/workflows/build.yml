@@ -35,7 +35,7 @@ jobs:
     - name: Setup AOSP Clang
       run: |
         mkdir clang
-        wget ${{ github.event.inputs.clang }} | tar -xz -C clang
+        wget -qO- ${{ github.event.inputs.clang }} | tar -xz -C clang
 
     - name: Building Kernel
       run: |
